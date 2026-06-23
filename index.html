@@ -781,17 +781,11 @@ function App(){
   const[gt,setGt]=useState('');
 
   function goGuide(id){
-    const vip=ld('vip',false);
-    if(!vip){const d=ld('daily',{date:'',count:0});const t2=td();const c=d.date===t2?d.count:0;
-      if(c>=3){alert('今日免费AI引导次数已用完(3次/天)，可在"我的"开通VIP');return}
-      sv('daily',{date:t2,count:c+1})}
+    if(!localStorage.getItem('mx_apikey')){alert('请先在「我的」页面填入 DeepSeek API Key');return}
     setGq(id);setGt('');setPg('guide');
   }
   function goGuideT(text){
-    const vip=ld('vip',false);
-    if(!vip){const d=ld('daily',{date:'',count:0});const t2=td();const c=d.date===t2?d.count:0;
-      if(c>=3){alert('今日免费AI引导次数已用完');return}
-      sv('daily',{date:t2,count:c+1})}
+    if(!localStorage.getItem('mx_apikey')){alert('请先在「我的」页面填入 DeepSeek API Key');return}
     setGq(-1);setGt(text);setPg('guide');
   }
 
