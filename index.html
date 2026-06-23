@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>专升本数学AI教练</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script crossorigin src="https://cdn.jsdelivr.net/npm/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://cdn.jsdelivr.net/npm/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.24.0/babel.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--p:#2563EB;--pl:#60A5FA;--pd:#1E40AF;--bg:#F0F5FF;--card:#fff;--t:#1E293B;--t2:#64748B;--ok:#10B981;--warn:#F59E0B;--err:#EF4444;--bd:#E2E8F0;--r:14px}
+html,body,#root{width:100%;min-height:100vh;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB",sans-serif;color:var(--t);overflow-x:hidden}
+body{max-width:430px;margin:0 auto}
+@keyframes fi{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes sf{0%{opacity:1}70%{opacity:1}100%{opacity:0;pointer-events:none}}
+@keyframes pls{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes su{from{transform:translateY(100%)}to{transform:translateY(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.splash{position:fixed;inset:0;background:linear-gradient(135deg,#1E3A8A,#2563EB,#60A5FA);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;animation:sf 2.2s ease-in-out forwards}
+.splash h1{color:#fff;font-size:36px;font-weight:800;letter-spacing:3px;text-shadow:0 2px 20px rgba(0,0,0,.3)}
+.splash p{color:rgba(255,255,255,.8);font-size:14px;margin-top:8px}
+.splash .dot{width:10px;height:10px;background:#fff;border-radius:50%;margin-top:30px;animation:pls 1s ease-in-out infinite}
+.app{padding-bottom:70px;min-height:100vh;animation:fi .4s ease}
+.page{animation:fi .35s ease}
+.hd{background:linear-gradient(135deg,var(--pd),var(--p));padding:20px 16px 16px;color:#fff;position:sticky;top:0;z-index:100}
+.hd h2{font-size:20px;font-weight:700}
+.hd-r{display:flex;align-items:center;gap:10px}
+.hd .bk{background:rgba(255,255,255,.2);border:none;color:#fff;width:32px;height:32px;border-radius:50%;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.sb{background:rgba(255,255,255,.95);border-radius:24px;padding:10px 16px;display:flex;align-items:center;gap:8px;margin-top:12px;cursor:pointer}
+.sb span{color:var(--t2);font-size:14px;flex:1}
+.qc{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:16px}
+.qc-item{background:var(--card);border-radius:var(--r);padding:14px;cursor:pointer;transition:all .2s;box-shadow:0 1px 4px rgba(0,0,0,.06);position:relative;overflow:hidden}
+.qc-item:active{transform:scale(.97)}
+.qc-item .ic{font-size:28px;margin-bottom:6px}
+.qc-item .tt{font-size:14px;font-weight:600}
+.qc-item .su{font-size:11px;color:var(--t2);margin-top:2px}
+.qc-item::after{content:'';position:absolute;right:-10px;bottom:-10px;width:60px;height:60px;border-radius:50%;background:var(--p);opacity:.06}
+.st{font-size:16px;font-weight:700;padding:6px 16px 10px;display:flex;align-items:center;justify-content:space-between}
+.st .more{font-size:12px;color:var(--p);font-weight:500;cursor:pointer}
+.chs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 16px 16px}
+.ch-c{background:var(--card);border-radius:12px;padding:14px 10px;text-align:center;cursor:pointer;transition:all .2s;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.ch-c:active{transform:scale(.96)}
+.ch-c .ci{font-size:26px;margin-bottom:4px}
+.ch-c .cn{font-size:12px;font-weight:600}
+.ch-c .cc{font-size:10px;color:var(--t2);margin-top:2px}
+.qi{background:var(--card);border-radius:12px;padding:14px 16px;margin:0 16px 10px;cursor:pointer;transition:all .2s;box-shadow:0 1px 4px rgba(0,0,0,.05);display:flex;align-items:flex-start;gap:10px}
+.qi:active{transform:scale(.98)}
+.qi .qt{flex:1;font-size:13px;line-height:1.6}
+.qi .qm{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.bg{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600}
+.bg-ch{background:#DBEAFE;color:var(--p)}
+.bg-e{background:#D1FAE5;color:#059669}
+.bg-m{background:#FEF3C7;color:#D97706}
+.bg-h{background:#FEE2E2;color:#DC2626}
+.bn{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:#fff;border-top:1px solid var(--bd);display:flex;z-index:200;padding:6px 0 env(safe-area-inset-bottom,8px)}
+.ni{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:4px 0;color:var(--t2);font-size:10px;transition:color .2s}
+.ni.a{color:var(--p)}
+.ni svg{width:22px;height:22px}
+.nc{position:relative;margin-top:-18px}
+.ncb{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--p),var(--pl));display:flex;align-items:center;justify-content:center;box-shadow:0 4px 15px rgba(37,99,235,.35);cursor:pointer;border:3px solid #fff}
+.ncb svg{color:#fff;width:24px;height:24px}
+.mo{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:300;display:flex;align-items:flex-end;justify-content:center;animation:fi .2s ease}
+.mc{background:#fff;border-radius:20px 20px 0 0;width:100%;max-width:430px;max-height:85vh;overflow-y:auto;animation:su .3s ease;padding:20px 16px 30px}
+.mh{width:40px;height:4px;background:var(--bd);border-radius:2px;margin:0 auto 16px}
+.mt{font-size:18px;font-weight:700;margin-bottom:16px;text-align:center}
+.ir{display:flex;gap:8px;margin-bottom:16px}
+.ir input{flex:1;border:1.5px solid var(--bd);border-radius:10px;padding:10px 14px;font-size:14px;outline:none;transition:border-color .2s}
+.ir input:focus{border-color:var(--p)}
+.ir button{background:var(--p);color:#fff;border:none;border-radius:10px;padding:0 16px;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.pb{display:flex;gap:10px;margin-bottom:16px}
+.pb button{flex:1;padding:12px;border:1.5px dashed var(--p);background:var(--bg);border-radius:12px;cursor:pointer;font-size:13px;color:var(--p);font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px}
+.sr{background:var(--bg);border-radius:10px;padding:12px;margin-bottom:8px;cursor:pointer;transition:all .2s}
+.sr:active{transform:scale(.98)}
+.msg{margin-bottom:14px;max-width:88%;animation:fi .3s ease}
+.msg-ai{display:flex;gap:8px;align-items:flex-start}
+.msg-av{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--p),var(--pl));display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:700;flex-shrink:0}
+.msg-bb{background:var(--card);border-radius:0 14px 14px 14px;padding:12px 14px;font-size:13.5px;line-height:1.7;white-space:pre-line;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.msg-u{margin-left:auto;display:flex;justify-content:flex-end}
+.msg-u .msg-bb{background:var(--p);color:#fff;border-radius:14px 0 14px 14px}
+.og{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.ob{background:var(--card);border:1.5px solid var(--bd);border-radius:10px;padding:10px 14px;font-size:13px;cursor:pointer;transition:all .2s;text-align:left;display:flex;align-items:center;gap:8px}
+.ob:active{transform:scale(.97)}
+.cia{padding:10px 16px;background:#fff;border-top:1px solid var(--bd);display:flex;gap:8px;position:sticky;bottom:0}
+.cia input{flex:1;border:1.5px solid var(--bd);border-radius:10px;padding:10px 14px;font-size:14px;outline:none}
+.cia button{background:var(--p);color:#fff;border:none;border-radius:10px;padding:0 16px;font-size:14px;cursor:pointer;font-weight:600}
+.gq{background:linear-gradient(135deg,#EEF2FF,#DBEAFE);padding:16px;font-size:14px;line-height:1.7}
+.tb{background:#FEF3C7;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:14px;position:sticky;top:0;z-index:10}
+.tb .tm{color:var(--err)}
+.mq{font-size:15px;line-height:1.8;margin-bottom:16px;padding:16px}
+.mo2{display:flex;flex-direction:column;gap:10px;padding:0 16px}
+.mbo{background:var(--card);border:1.5px solid var(--bd);border-radius:12px;padding:14px;font-size:14px;cursor:pointer;transition:all .2s}
+.mbo:active{transform:scale(.97)}
+.mbo.sel{border-color:var(--p);background:#EEF2FF}
+.mn{display:flex;justify-content:space-between;padding:12px 16px;background:#fff;border-top:1px solid var(--bd)}
+.mn button{padding:10px 20px;border-radius:10px;border:none;font-size:14px;font-weight:600;cursor:pointer}
+.rc{background:var(--card);border-radius:var(--r);padding:24px;margin:16px;text-align:center;box-shadow:0 2px 12px rgba(0,0,0,.08)}
+.rs{font-size:56px;font-weight:800;background:linear-gradient(135deg,var(--p),var(--pl));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.rl{font-size:14px;color:var(--t2);margin-bottom:16px}
+.rst{display:flex;justify-content:center;gap:24px;margin:16px 0}
+.rst-it{text-align:center}
+.rst-it .nm{font-size:24px;font-weight:700}
+.rst-it .lb{font-size:12px;color:var(--t2)}
+.wi{background:var(--card);border-radius:12px;padding:14px;margin:0 16px 10px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.wi .wt{font-size:13px;line-height:1.6;margin-bottom:8px}
+.wi .wi2{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.wi .wbtn{background:var(--p);color:#fff;border:none;border-radius:8px;padding:6px 14px;font-size:12px;cursor:pointer;font-weight:600}
+.sb2{margin:0 16px 14px}
+.sb2 .bl{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+.sb2 .bt{height:10px;background:var(--bd);border-radius:5px;overflow:hidden}
+.sb2 .bf{height:100%;border-radius:5px;transition:width .6s ease}
+.pc{background:var(--card);border-radius:var(--r);padding:18px;margin:16px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.pc .cd{font-size:36px;font-weight:800;color:var(--p);text-align:center}
+.pc .cdl{font-size:13px;color:var(--t2);text-align:center}
+.pc .dt{text-align:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--bd)}
+.pc .dn{font-size:24px;font-weight:700;color:var(--p)}
+.pc .dl{font-size:12px;color:var(--t2)}
+.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:0 16px;margin-top:12px}
+.cd2{text-align:center;padding:6px 2px;border-radius:8px;font-size:11px;color:var(--t2)}
+.cd2.td{background:var(--p);color:#fff;font-weight:700}
+.cd2.ck{background:#DBEAFE;color:var(--p);font-weight:600}
+.cbtn{display:block;margin:16px auto;padding:12px 40px;background:linear-gradient(135deg,var(--p),var(--pl));color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(37,99,235,.3)}
+.cbtn:disabled{opacity:.5;cursor:default}
+.ph{background:linear-gradient(135deg,var(--pd),var(--p));padding:30px 16px 24px;color:#fff;text-align:center}
+.ph .av{width:60px;height:60px;border-radius:50%;background:rgba(255,255,255,.2);margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-size:28px}
+.ph .nm{font-size:18px;font-weight:700}
+.ph .vb{display:inline-block;margin-top:6px;padding:3px 12px;background:linear-gradient(90deg,#F59E0B,#EF4444);border-radius:10px;font-size:11px;font-weight:700}
+.si{background:var(--card);padding:14px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--bd);cursor:pointer}
+.si:first-child{border-radius:var(--r) var(--r) 0 0}
+.si:last-child{border-radius:0 0 var(--r) var(--r);border-bottom:none}
+.si .sl{font-size:14px}
+.si .sv{font-size:13px;color:var(--t2)}
+.tg{width:44px;height:24px;background:var(--bd);border-radius:12px;position:relative;cursor:pointer;transition:background .2s}
+.tg.on{background:var(--p)}
+.tg::after{content:'';position:absolute;width:20px;height:20px;background:#fff;border-radius:50%;top:2px;left:2px;transition:transform .2s}
+.tg.on::after{transform:translateX(20px)}
+.sb3{padding:16px}
+.sb3 select,.sb3 input{border:1.5px solid var(--bd);border-radius:10px;padding:10px 14px;font-size:14px;width:100%;margin-bottom:10px;outline:none}
+.sb3 label{font-size:13px;font-weight:600;display:block;margin-bottom:6px}
+.sb3 .sbtn{background:var(--p);color:#fff;border:none;border-radius:12px;padding:12px;width:100%;font-size:15px;font-weight:700;cursor:pointer;margin-top:8px}
+.empty{text-align:center;padding:40px 16px;color:var(--t2);font-size:14px}
+.empty .ei{font-size:48px;margin-bottom:8px}
+.btn{border:none;border-radius:10px;padding:10px 20px;font-size:14px;font-weight:600;cursor:pointer}
+.btn-p{background:var(--p);color:#fff}
+.katex{font-size:1em!important}
+.katex-display{margin:4px 0!important;overflow-x:auto}
+.ld{display:flex;align-items:center;gap:8px;padding:20px;justify-content:center;color:var(--t2);font-size:14px}
+.ld::before{content:'';width:20px;height:20px;border:2px solid var(--bd);border-top-color:var(--p);border-radius:50%;animation:spin .6s linear infinite}
+.sc{background:linear-gradient(135deg,#ECFDF5,#D1FAE5);border-radius:12px;padding:16px;margin:12px 0;border:1px solid #A7F3D0}
+.sc h4{font-size:14px;font-weight:700;color:#065F46;margin-bottom:8px}
+.sc p{font-size:13px;line-height:1.6;color:#064E3B;white-space:pre-line}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const{useState,useEffect,useRef,useMemo}=React;
+
+/* ===== CONFIG ===== */
+const AK=localStorage.getItem('mx_apikey')||'';
+const AURL='https://api.deepseek.com/chat/completions';
+const CH=['函数与极限','导数与微分','积分','线性代数','概率统计'];
+const CI=['📐','📏','∫','▦','🎲'];
+const CC=['#2563EB','#7C3AED','#059669','#D97706','#DC2626'];
+const DN=['简单','中等','困难'];
+const DC=['bg-e','bg-m','bg-h'];
+const SP=`你是"小数老师"，专升本数学辅导老师，教学理念是"不给答案，教你做题"。
+规则：
+1.永远不直接告诉学生答案
+2.每次只引导一步，给3-4个选项让学生选或让学生输入答案
+3.答对时鼓励并引导下一步
+4.答错时给提示但不说出答案，让学生再试
+5.解题完成后总结这类题的通用解法
+6.语气友好鼓励，回复简洁，每次不超120字
+7.选项格式：A.xx  B.xx  C.xx  D.xx`;
+
+/* ===== shuffle ===== */
+function shf(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
+
+/* ===== 210 QUESTIONS ===== */
+const RQ=[
+// ch0 函数与极限
+["lim(x→0) sin(x)/x = ?","1","0","∞","不存在",0,0],
+["lim(x→∞) (1+1/x)^x = ?","e","1","0","∞",0,0],
+["lim(x→0) (1-cos(x))/x² = ?","1/2","0","1","-1/2",0,0],
+["lim(x→1) (x²-1)/(x-1) = ?","2","1","0","∞",0,0],
+["lim(x→0) tan(x)/x = ?","1","0","∞","1/2",0,0],
+["lim(x→∞) (1-1/x)^x = ?","1/e","e","1","0",0,0],
+["lim(x→0) (e^x-1)/x = ?","1","e","0","∞",0,0],
+["lim(x→0) ln(1+x)/x = ?","1","0","-1","∞",0,0],
+["lim(x→+∞) x·sin(1/x) = ?","1","0","∞","不存在",0,1],
+["lim(x→0) sin(3x)/x = ?","3","1","0","1/3",0,0],
+["f(x)=1/(x-1)的定义域","x≠1","x>1","x<1","x≥1",0,0],
+["f(x)=√(x-1)的定义域","x≥1","x>1","x≤1","x≠1",0,0],
+["f(x)=ln(x+1)的定义域","x>-1","x>0","x≥-1","x>1",0,0],
+["f(x)=x², g(x)=x+1, f(g(1))=?","4","1","2","3",0,0],
+["f(x)=2x+1, f(f(1))=?","7","5","9","6",0,0],
+["lim(x→0) sin(2x)/sin(3x) = ?","2/3","3/2","1","0",0,1],
+["lim(x→0) tan(2x)/x = ?","2","1","0","∞",0,0],
+["lim(x→∞) (x+1)/(x-1) = ?","1","0","∞","-1",0,0],
+["lim(x→∞) (2x²+1)/(x²-1) = ?","2","1","0","∞",0,0],
+["lim(x→0) (1+x)^(1/x) = ?","e","1","0","∞",0,1],
+["lim(x→0) (e^(2x)-1)/x = ?","2","1","0","e",0,1],
+["lim(x→1) (x³-1)/(x-1) = ?","3","1","2","0",0,1],
+["f(x)=|x|在x=0处的性质","连续但不可导","可导","不连续","极值点",0,1],
+["lim(x→∞) (1+2/x)^x = ?","e²","e","1","e^(-2)",0,1],
+["lim(x→0) x·sin(1/x) = ?","0","1","∞","不存在",0,0],
+["f(x)=1/(x²-4)的间断点","x=±2","x=2","x=0","x=±4",0,1],
+["lim(x→0⁺) ln(x) = ?","-∞","+∞","0","1",0,0],
+["lim(x→+∞) e^(-x) = ?","0","∞","1","-∞",0,0],
+["lim(x→0) (sin(x)-x)/x³ = ?","-1/6","1/6","0","-1/3",0,2],
+["y=x³的奇偶性","奇函数","偶函数","非奇非偶","既奇又偶",0,0],
+["lim(x→∞) (√(x²+1)-x) = ?","0","1","∞","1/2",0,2],
+["lim(x→0) (1-cos(x))/(x·sin(x)) = ?","1/2","0","1","∞",0,2],
+["f(x)=e^x, lim(x→0)(f(x)-1)/x = ?","1","e","0","∞",0,1],
+["lim(n→∞) (1+2+...+n)/n² = ?","1/2","1","0","∞",0,1],
+["lim(x→0) arcsin(x)/x = ?","1","0","π/2","∞",0,1],
+["lim(x→∞) x·(e^(1/x)-1) = ?","1","0","e","∞",0,2],
+["lim(x→0) (a^x-1)/x = ? (a>0)","ln(a)","1","a","0",0,2],
+["lim(x→0⁺) x^x = ?","1","0","∞","e",0,2],
+["lim(x→∞) (1-2/x)^x = ?","e^(-2)","e²","1","0",0,1],
+["y=x²+1的奇偶性","偶函数","奇函数","非奇非偶","既奇又偶",0,0],
+["lim(x→∞) (3x+1)/(2x-1) = ?","3/2","1","2","∞",0,0],
+// ch1 导数与微分
+["f(x)=x²的导数f'(x) = ?","2x","x²","2","x",1,0],
+["f(x)=sin(x)的导数 = ?","cos(x)","-cos(x)","sin(x)","-sin(x)",1,0],
+["f(x)=e^x的导数 = ?","e^x","xe^(x-1)","e^x·x","1",1,0],
+["f(x)=ln(x)的导数 = ?","1/x","ln(x)","x","1",1,0],
+["f(x)=cos(x)的导数 = ?","-sin(x)","sin(x)","cos(x)","-cos(x)",1,0],
+["f(x)=x³的导数 = ?","3x²","x²","3x","3",1,0],
+["f(x)=√x的导数 = ?","1/(2√x)","√x","1/√x","2√x",1,0],
+["f(x)=tan(x)的导数 = ?","sec²(x)","cos²(x)","-sec²(x)","1",1,0],
+["f(x)=1/x的导数 = ?","-1/x²","1/x²","-1/x","ln(x)",1,0],
+["f(x)=x^n的导数 = ?","nx^(n-1)","x^(n-1)","nx^n","(n-1)x^n",1,0],
+["f(x)=sin(2x)的导数 = ?","2cos(2x)","cos(2x)","-2sin(2x)","sin(2x)",1,1],
+["f(x)=e^(2x)的导数 = ?","2e^(2x)","e^(2x)","2e^x","e^(2x)·x",1,1],
+["f(x)=ln(x²+1)的导数 = ?","2x/(x²+1)","1/(x²+1)","2x","x/(x²+1)",1,1],
+["f(x)=x·sin(x)的导数 = ?","sin(x)+x·cos(x)","cos(x)","x·cos(x)","sin(x)-x·cos(x)",1,1],
+["f(x)=(x+1)²的导数 = ?","2(x+1)","x+1","2x+1","(x+1)²",1,0],
+["f(x)=cos(3x)的导数 = ?","-3sin(3x)","3cos(3x)","-sin(3x)","sin(3x)",1,1],
+["f(x)=e^(-x)的导数 = ?","-e^(-x)","e^(-x)","-e^x","e^(-x)·x",1,1],
+["f(x)=ln(2x)的导数 = ?","1/x","1/(2x)","2/x","ln(2)",1,1],
+["f(x)=(2x+1)³的导数 = ?","6(2x+1)²","3(2x+1)²","2(2x+1)³","(2x+1)²",1,1],
+["f(x)=sin²(x)的导数 = ?","sin(2x)","2sin(x)","cos²(x)","2cos(x)",1,1],
+["f(x)=x·e^x的导数 = ?","(x+1)e^x","xe^x","e^x","(x-1)e^x",1,1],
+["y=x³在x=1处切线斜率","3","1","6","0",1,0],
+["f(x)=x³-3x的驻点","x=±1","x=0","x=±3","x=±√3",1,1],
+["f(x)=x²-2x+1的极小值","0","1","-1","2",1,0],
+["d(sin(x)) = ?","cos(x)dx","-sin(x)dx","sin(x)dx","-cos(x)dx",1,0],
+["f(x)=arctan(x)的导数","1/(1+x²)","1/√(1-x²)","-1/(1+x²)","x/(1+x²)",1,1],
+["f(x)=arcsin(x)的导数","1/√(1-x²)","1/(1+x²)","-1/√(1-x²)","1/(1-x²)",1,1],
+["f(x)=x·ln(x)的导数","ln(x)+1","1/x","ln(x)","x+ln(x)",1,1],
+["f(x)=e^x·sin(x)的导数","e^x(sin(x)+cos(x))","e^x·cos(x)","e^x·sin(x)","e^x(sin(x)-cos(x))",1,2],
+["f(x)=(sin(x))²的二阶导","2cos(2x)","-2sin(2x)","2sin(2x)","-2cos(2x)",1,2],
+["f(x)=x³在x=2处的导数","12","8","6","3",1,0],
+["x²+y²=1的dy/dx = ?","-x/y","x/y","y/x","-y/x",1,2],
+["y=ln(sin(x))的导数","cot(x)","tan(x)","cos(x)","1/sin(x)",1,2],
+// ch2 积分
+["∫x²dx = ?","x³/3+C","x³+C","2x+C","3x³+C",2,0],
+["∫sin(x)dx = ?","-cos(x)+C","cos(x)+C","sin(x)+C","-sin(x)+C",2,0],
+["∫e^x dx = ?","e^x+C","xe^x+C","e^x/x+C","xe^(x-1)+C",2,0],
+["∫1/x dx = ?","ln|x|+C","1/x²+C","-1/x+C","x+C",2,0],
+["∫cos(x)dx = ?","sin(x)+C","-sin(x)+C","cos(x)+C","-cos(x)+C",2,0],
+["∫₀¹ x²dx = ?","1/3","1/2","1","2/3",2,0],
+["∫₀^π sin(x)dx = ?","2","0","1","π",2,0],
+["∫₀¹ e^x dx = ?","e-1","e","1","0",2,1],
+["∫sin(2x)dx = ?","-cos(2x)/2+C","cos(2x)/2+C","-sin(2x)/2+C","2cos(2x)+C",2,1],
+["∫₀¹ 1/(1+x²)dx = ?","π/4","π/2","1","π",2,1],
+["∫₀^(π/2) cos(x)dx = ?","1","0","π/2","-1",2,0],
+["∫(3x²+2x)dx = ?","x³+x²+C","3x³+x²+C","x³+2x²+C","6x+2+C",2,0],
+["∫₁² 1/x dx = ?","ln2","1","2","ln3",2,1],
+["∫e^(-x)dx = ?","-e^(-x)+C","e^(-x)+C","-e^x+C","1/e^x+C",2,1],
+["∫₀^∞ e^(-x)dx = ?","1","0","∞","e",2,1],
+["∫sec²(x)dx = ?","tan(x)+C","sec(x)+C","-tan(x)+C","cot(x)+C",2,0],
+["∫x/(x²+1)dx = ?","ln(x²+1)/2+C","arctan(x)+C","x²/(x²+1)+C","1/(x²+1)+C",2,1],
+["∫₀¹ (x+1)²dx = ?","7/3","3","8/3","4",2,1],
+["∫1/(x²+1)dx = ?","arctan(x)+C","ln(x²+1)+C","1/(x²+1)+C","arcsin(x)+C",2,0],
+["∫x·e^x dx = ?","(x-1)e^x+C","xe^x+C","e^x+C","(x+1)e^x+C",2,1],
+["∫ln(x)dx = ?","x·ln(x)-x+C","1/x+C","x·ln(x)+C","ln(x)-x+C",2,2],
+["∫₀^π x·sin(x)dx = ?","π","2","0","π/2",2,2],
+["∫sin²(x)dx = ?","x/2-sin(2x)/4+C","x-sin(2x)/2+C","sin²(x)/2+C","-cos²(x)/2+C",2,2],
+["∫₀¹ √x dx = ?","2/3","1/2","1","3/2",2,0],
+["∫1/√x dx = ?","2√x+C","√x+C","1/(2√x)+C","-2√x+C",2,1],
+["∫cos²(x)dx = ?","x/2+sin(2x)/4+C","x+sin(2x)/2+C","cos²(x)/2+C","sin²(x)/2+C",2,2],
+["∫x·cos(x)dx = ?","x·sin(x)+cos(x)+C","x·cos(x)+sin(x)+C","cos(x)+C","x·sin(x)-cos(x)+C",2,2],
+["F(x)=∫₀^x t²dt, F'(x)=?","x²","2x","x³/3","x³",2,1],
+["∫₀² |1-x|dx = ?","1","2","0","1/2",2,1],
+["∫tan(x)dx = ?","-ln|cos(x)|+C","ln|cos(x)|+C","-ln|sin(x)|+C","tan²(x)/2+C",2,1],
+["∫sin(x)·cos(x)dx = ?","sin²(x)/2+C","-cos²(x)/2+C","cos(2x)/2+C","以上都对",2,1],
+["∫1/(1+x)dx = ?","ln|1+x|+C","1/(1+x)²+C","arctan(x)+C","-1/(1+x)+C",2,0],
+["∫x²·e^x dx = ?","(x²-2x+2)e^x+C","x²·e^x+C","(x²+2x+2)e^x+C","2x·e^x+C",2,2],
+["∫₀¹ x·e^(-x)dx = ?","1-2/e","1-1/e","2/e-1","1/e",2,2],
+["∫sec(x)·tan(x)dx = ?","sec(x)+C","tan(x)+C","-sec(x)+C","sec²(x)+C",2,0],
+["∫₀¹ (2x+1)³dx = ?","10","8","20","5",2,1],
+["∫₀^(π/2) sin³(x)dx = ?","2/3","1/3","1","π/4",2,2],
+["∫dx/(x·ln(x)) = ?","ln|ln(x)|+C","1/ln(x)+C","ln(x)/x+C","-1/(x·ln²x)+C",2,2],
+["∫cot(x)dx = ?","ln|sin(x)|+C","-ln|sin(x)|+C","ln|cos(x)|+C","tan(x)+C",2,1],
+["∫₀¹ √(1-x²)dx = ?","π/4","π/2","1","1/2",2,2],
+// ch3 线性代数
+["|2 0; 0 3| = ?","6","5","0","-6",3,0],
+["|1 2; 3 4| = ?","-2","-1","2","10",3,0],
+["|A|=2, A为3阶, |2A|=?","16","4","8","32",3,1],
+["单位矩阵的行列式","1","0","n","不确定",3,0],
+["|1 0 0; 0 2 0; 0 0 3|=?","6","5","0","1",3,0],
+["[1 2; 3 4]的转置","[1 3; 2 4]","[2 1; 4 3]","[1 2; 3 4]","[4 2; 3 1]",3,0],
+["|A|=3, A为2阶, |A⁻¹|=?","1/3","3","-1/3","1",3,1],
+["齐次方程组有非零解条件","系数行列式为0","系数行列式≠0","秩=n","唯一解",3,1],
+["[1 0; 0 0]的秩","1","0","2","不确定",3,0],
+["|A|=0, A为n阶, 则","秩<n","秩=n","A=0","A可逆",3,1],
+["矩阵乘法满足","结合律","交换律","消去律","以上都对",3,0],
+["|kA| (A为n阶)=?","k^n·|A|","k·|A|","|A|/k","k^n·|A|^n",3,1],
+["|1 2; 2 4| = ?","0","-2","2","4",3,0],
+["[1 1; 1 1]的特征值","0和2","1和1","0和0","1和-1",3,2],
+["n阶单位矩阵的特征值","全为1","全为0","有n个不同值","不确定",3,1],
+["特征值之和等于","主对角线之和","行列式","0","秩",3,1],
+["特征值之积等于","行列式","迹","0","1",3,1],
+["可逆矩阵的充要条件","行列式≠0","行列式=0","秩=0","迹=0",3,0],
+["向量组线性相关则","其中一个可由其余表示","任意一个可由其余表示","所有向量成比例","零向量在其中",3,1],
+["|A|=3,|B|=2,|AB|=?","6","5","1","不确定",3,0],
+["[2 0; 0 3]的逆","[1/2 0; 0 1/3]","[2 0; 0 3]","[-2 0; 0 -3]","[3 0; 0 2]",3,0],
+["(AB)^T = ?","B^T·A^T","A^T·B^T","AB","BA",3,0],
+["[1 2; 0 1]的逆","[1 -2; 0 1]","[-1 2; 0 -1]","[1 2; 0 1]","[1 0; -2 1]",3,1],
+["Ax=0只有零解的条件","|A|≠0","|A|=0","秩<n","有无穷多解",3,0],
+["(1,0,0),(0,1,0),(0,0,1)","线性无关","线性相关","秩为1","秩为0",3,0],
+["|1 2 3; 0 4 5; 0 0 6|=?","24","120","0","6",3,0],
+["|0 1; 1 0| = ?","-1","1","0","2",3,0],
+["对角矩阵的逆","对角元素取倒数","对角元素变负","转置","不变",3,1],
+["A²=A, A的特征值","0或1","0或2","1或-1","0",3,2],
+["A^T=-A (反对称),对角线","全为0","全为1","不确定","等于秩",3,1],
+["|A·A^T| = ?","|A|²","|A|","2|A|","|A|^T",3,1],
+["[1 1; 0 0]的秩","1","0","2","不确定",3,0],
+["(A⁻¹)⁻¹ = ?","A","A²","1/A","A^T",3,0],
+["|1 1; 1 -1| = ?","-2","0","2","1",3,0],
+["秩为n的n阶矩阵","可逆","不可逆","行列式为0","秩<n",3,0],
+// ch4 概率统计
+["掷均匀硬币正面概率","1/2","1/3","1/4","1",4,0],
+["掷骰子偶数概率","1/2","1/3","2/3","1/6",4,0],
+["两骰子点数和为7概率","1/6","1/12","1/36","5/36",4,1],
+["P(A)=0.3,P(B)=0.5,互斥,P(A+B)","0.8","0.15","0.5","0.3",4,0],
+["P(A)=0.4,P(B)=0.5,独立,P(AB)","0.2","0.9","0.1","0.45",4,1],
+["P(A)=0.6,P(B|A)=0.3,P(AB)","0.18","0.3","0.6","0.9",4,1],
+["10件3次品,取1件次品概率","3/10","1/3","7/10","1/10",4,0],
+["标准正态分布的期望","0","1","-1","不确定",4,0],
+["标准正态分布的方差","1","0","2","不确定",4,0],
+["X~B(n,p), E(X)=?","np","n","p","np(1-p)",4,0],
+["X~B(n,p), D(X)=?","np(1-p)","np","p(1-p)","n²p",4,1],
+["X~U[a,b], E(X)=?","(a+b)/2","a+b","(b-a)/2","ab",4,0],
+["X~U[a,b], D(X)=?","(b-a)²/12","(b-a)/2","(b-a)²","(b-a)²/6",4,1],
+["X~P(λ), E(X)=?","λ","1/λ","λ²","0",4,1],
+["X~N(0,1), P(X≤0)=?","1/2","1","0","1/4",4,0],
+["D(X)=E(X²)-[E(X)]² 是","方差公式","期望公式","协方差公式","条件概率",4,0],
+["数据2,3,5,5,7,8的中位数","5","4","6","5.5",4,0],
+["数据1,2,2,3,4的众数","2","3","1","4",4,0],
+["样本方差的分母","n-1","n","n+1","2n",4,1],
+["互斥和对立的关系","对立必互斥","互斥必对立","等价","无关",4,1],
+["5人站一排排法","120","25","60","10",4,0],
+["C(5,2)=?","10","20","5","15",4,0],
+["A(5,2)=?","20","10","25","5",4,0],
+["P(A)=0.5,P(B)=0.3,A⊃B,P(A-B)","0.2","0.3","0.5","0.15",4,1],
+["连续随机变量取确定值概率","0","1","0.5","不确定",4,0],
+["标准化变换Z=?","(X-μ)/σ","X-μ","X/σ","(X-μ)²/σ",4,0],
+["X~E(λ), E(X)=?","1/λ","λ","λ²","0",4,1],
+["X~N(μ,σ²), (X-μ)/σ~?","N(0,1)","N(μ,σ²)","N(μ,σ)","N(0,σ)",4,1],
+["1到10取偶数概率","1/2","2/5","1/5","3/10",4,0],
+["条件概率P(B|A)=?","P(AB)/P(A)","P(A)/P(AB)","P(A)+P(B)","P(AB)",4,0],
+["全概率公式P(B)=?","ΣP(Ai)P(B|Ai)","P(A)+P(B)","P(AB)","P(A|B)P(B)",4,1],
+["数据3,7,5,9,1的平均数","5","6","4","5.5",4,0],
+["E(2X+3)=?","2E(X)+3","2E(X)","2E(X)+6","E(X)+3",4,1],
+["D(2X)=?","4D(X)","2D(X)","D(X)","8D(X)",4,1],
+["E(XY)=E(X)·E(Y)条件","X,Y独立","X=Y","X≠Y","总是成立",4,1],
+["相关系数取值范围","[-1,1]","[0,1]","[-1,0]","[0,+∞)",4,0],
+["回归直线必过","(X̄, Ȳ)","(0,0)","(1,1)","(0,1)",4,1],
+["切比雪夫P(|X-μ|≥kσ)≤","1/k²","k²","1/k","k",4,2],
+["中心极限定理结论","样本均值近似正态","样本均值=总体均值","方差趋于0","样本方差=0",4,2],
+["大数定律结论","样本均值收敛于总体均值","方差趋于∞","样本方差=0","概率趋于0",4,1],
+["贝叶斯公式P(Ai|B)=?","P(Ai)P(B|Ai)/P(B)","P(B)/P(Ai)","P(Ai)+P(B)","P(AB)/P(B)²",4,2],
+];
+
+const QS=RQ.map((r,i)=>({id:i,q:r[0],answer:r[1],ch:r[5],diff:r[6]}));
+// Store raw opts separately for shuffling on demand
+const RAW_OPTS=RQ.map(r=>[r[1],r[2],r[3],r[4]]);
+
+/* ===== UTILS ===== */
+function ld(k,d){try{const v=localStorage.getItem('mx_'+k);return v?JSON.parse(v):d}catch{return d}}
+function sv(k,v){try{localStorage.setItem('mx_'+k,JSON.stringify(v))}catch{}}
+function td(){return new Date().toISOString().slice(0,10)}
+function toLatex(s){
+  if(!s)return'';let t=s;
+  // Strip LaTeX delimiters
+  t=t.replace(/\\[(]/g,'').replace(/\\[)]/g,'');
+  t=t.replace(/\\\[/g,'').replace(/\\\]/g,'');
+  t=t.replace(/^\$+|\$+$/g,'');
+  t=t.replace(/$$([^()]+)$$\/$$([^()]+)$$/g,'\\frac{$1}{$2}');
+  t=t.replace(/(sin|cos|tan|cot|sec|csc|arcsin|arccos|arctan|log|ln)$$([^()]+)$$\/([a-zA-Z])/g,'$1\\frac{$2}{$3}');
+  t=t.replace(/$$([^()]+)$$\/([a-zA-Z])/g,'\\frac{$1}{$2}');
+  t=t.replace(/([a-zA-Z0-9])\/$$([^()]+)$$/g,'\\frac{$1}{$2}');
+  t=t.replace(/(\d+)\/(\d+)/g,'\\frac{$1}{$2}');
+  t=t.replace(/\b(sin|cos|tan|cot|sec|csc|arcsin|arccos|arctan|log|ln|lim|max|min)\b/g,'\\$1');
+  t=t.replace(/²/g,'^{2}');t=t.replace(/³/g,'^{3}');
+  t=t.replace(/∫/g,'\\int ');t=t.replace(/∑/g,'\\sum ');
+  t=t.replace(/√$$([^)]+)$$/g,'\\sqrt{$1}');t=t.replace(/√(\w+)/g,'\\sqrt{$1}');
+  t=t.replace(/→/g,'\\to ');t=t.replace(/π/g,'\\pi ');t=t.replace(/∞/g,'\\infty ');
+  t=t.replace(/≤/g,'\\leq ');t=t.replace(/≥/g,'\\geq ');t=t.replace(/≠/g,'\\neq ');
+  t=t.replace(/±/g,'\\pm ');t=t.replace(/×/g,'\\times ');t=t.replace(/÷/g,'\\div ');
+  t=t.replace(/α/g,'\\alpha ');t=t.replace(/β/g,'\\beta ');t=t.replace(/γ/g,'\\gamma ');
+  t=t.replace(/δ/g,'\\delta ');t=t.replace(/ε/g,'\\epsilon ');t=t.replace(/θ/g,'\\theta ');
+  t=t.replace(/λ/g,'\\lambda ');t=t.replace(/μ/g,'\\mu ');t=t.replace(/σ/g,'\\sigma ');
+  t=t.replace(/φ/g,'\\varphi ');t=t.replace(/ω/g,'\\omega ');t=t.replace(/Δ/g,'\\Delta ');
+  t=t.replace(/∂/g,'\\partial ');t=t.replace(/′/g,"'");
+  return t;
+}
+function M({text,className}){
+  if(!text)return null;
+  try{
+    const h=katex.renderToString(toLatex(text),{throwOnError:false,displayMode:false,trust:true,strict:false});
+    return <span className={className} dangerouslySetInnerHTML={{__html:h}}/>;
+  }catch(e){return <span className={className}>{text}</span>}
+}
+
+function Header({title,onBack}){
+  return <div className="hd"><div className="hd-r">
+    {onBack&&<button className="bk" onClick={onBack}>←</button>}
+    <h2>{title}</h2>
+  </div></div>;
+}
+
+function BottomNav({current,onChange}){
+  const tabs=[
+    {k:'home',l:'首页',i:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-4 0a1 1 0 01-1-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 01-1 1"/></svg>},
+    {k:'practice',l:'刷题',i:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>},
+    {k:'search',l:'搜题',i:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>},
+    {k:'wrong',l:'错题本',i:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 9v2m0 4h.01M5.07 19h13.86c1.54 0 2.5-1.67 1.73-3L13.73 4c-.77-1.33-2.69-1.33-3.46 0L3.34 16c-.77 1.33.19 3 1.73 3z"/></svg>},
+    {k:'profile',l:'我的',i:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>},
+  ];
+  return <div className="bn">{tabs.map(t=>t.k==='search'?(
+    <div key={t.k} className="ni" onClick={()=>onChange(t.k)}>
+      <div className="nc ncb">{t.i}</div><span>{t.l}</span>
+    </div>
+  ):(
+    <div key={t.k} className={`ni ${current===t.k?'a':''}`} onClick={()=>onChange(t.k)}>{t.i}<span>{t.l}</span></div>
+  ))}</div>;
+}
+
+/* ===== SEARCH MODAL ===== */
+function SearchModal({open,onClose,onSelect,onGuide}){
+  const[q,setQ]=useState('');
+  const[res,setRes]=useState([]);
+  const f1=useRef(null),f2=useRef(null);
+  const[ld2,setLd2]=useState(false);
+  if(!open)return null;
+  function doS(v){
+    if(!v.trim()){setRes([]);return}
+    const s=v.toLowerCase();
+    setRes(QS.filter(x=>x.q.toLowerCase().includes(s)||CH[x.ch].includes(s)).slice(0,20));
+  }
+  async function handleImg(file){
+    if(!file)return;setLd2(true);
+    const reader=new FileReader();
+    reader.onload=async(ev)=>{
+      const b64=ev.target.result.split(',')[1];
+      try{
+        const r=await fetch(AURL,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${AK}`},
+          body:JSON.stringify({model:'deepseek-v4-flash',messages:[{role:'user',content:'请帮我从以下base64图片中提取数学题目文字，只返回题目，不要解答。\n\n图片数据: data:image/jpeg;base64,'+b64}],max_tokens:512})
+        });
+        const d=await r.json();
+        if(d.error){alert('识别失败: '+d.error.message+'\n\n请直接在搜索框输入题目关键词');setLd2(false);return}
+        const t=d.choices[0].message.content;
+        if(t&&t.length>2){setQ(t);doS(t)}
+        else{alert('未能识别出题目，请直接在搜索框输入关键词')}
+      }catch(e){alert('识别失败: '+e.message+'\n\n请直接在搜索框输入题目关键词')}
+      setLd2(false);
+    };reader.readAsDataURL(file);
+  }
+  return <div className="mo" onClick={onClose}><div className="mc" onClick={e=>e.stopPropagation()}>
+    <div className="mh"/><div className="mt">搜题中心</div>
+    <div className="ir"><input placeholder="输入题目关键词..." value={q} onChange={e=>{setQ(e.target.value);doS(e.target.value)}} autoFocus/><button onClick={()=>doS(q)}>搜索</button></div>
+    <div className="pb"><button onClick={()=>f1.current?.click()}>📷 拍照搜题</button><button onClick={()=>f2.current?.click()}>🖼️ 相册选图</button>
+      <input ref={f1} type="file" accept="image/*" capture="environment" style={{display:'none'}} onChange={e=>handleImg(e.target.files[0])}/>
+      <input ref={f2} type="file" accept="image/*" style={{display:'none'}} onChange={e=>handleImg(e.target.files[0])}/>
+    </div>
+    {ld2&&<div className="ld">AI正在识别图片...</div>}
+    {res.length>0&&res.map(x=>(
+      <div key={x.id} className="sr" onClick={()=>{onSelect(x.id);onClose()}}>
+        <div style={{fontSize:13,lineHeight:1.5}}><M text={x.q}/></div>
+        <div className="qm" style={{marginTop:6}}><span className="bg bg-ch">{CH[x.ch]}</span><span className={`bg ${DC[x.diff]}`}>{DN[x.diff]}</span></div>
+      </div>
+    ))}
+    {q&&res.length===0&&!ld2&&<div style={{textAlign:'center',padding:20}}>
+      <p style={{color:'var(--t2)',marginBottom:12}}>未在题库中找到匹配题目</p>
+      <button className="btn btn-p" onClick={()=>{onGuide(q);onClose()}}>🤖 用AI直接引导解这道题</button>
+    </div>}
+  </div></div>;
+}
+
+/* ===== AI GUIDE ===== */
+function AIGuidePage({qid,guideText,onBack,markDone}){
+  const q=qid>=0?QS[qid]:null;
+  const qt=q?q.q:guideText;
+  const[msgs,setMsgs]=useState([]);
+  const[loading,setLoading]=useState(false);
+  const[input,setInput]=useState('');
+  const[done,setDone]=useState(false);
+  const cr=useRef(null);
+  const started=useRef(false);
+  useEffect(()=>{if(!started.current){started.current=true;start()}},[]);
+  useEffect(()=>{if(cr.current)cr.current.scrollTop=cr.current.scrollHeight},[msgs]);
+
+  async function start(){
+    setLoading(true);
+    const ms=[{role:'system',content:SP},{role:'user',content:`请引导我解这道题：${qt}${q?`\n正确答案(不要告诉学生)：${q.answer}`:''}`}];
+    try{
+      const r=await fetch(AURL,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${AK}`},
+        body:JSON.stringify({model:'deepseek-v4-flash',messages:ms,temperature:0.7})});
+      const d=await r.json();setMsgs([{role:'assistant',content:d.choices[0].message.content}]);
+    }catch(e){setMsgs([{role:'assistant',content:'AI服务暂时不可用，请稍后再试。'}])}
+    setLoading(false);
+  }
+
+  async function send(text){
+    if(!text.trim()||loading)return;
+    const nm=[...msgs,{role:'user',content:text}];setMsgs(nm);setInput('');setLoading(true);
+    try{
+      const r=await fetch(AURL,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${AK}`},
+        body:JSON.stringify({model:'deepseek-v4-flash',messages:[{role:'system',content:SP},{role:'user',content:`题目：${qt}`},...nm],temperature:0.7})});
+      const d=await r.json();const rep=d.choices[0].message.content;
+      setMsgs([...nm,{role:'assistant',content:rep}]);
+      if(rep.includes('总结')||rep.includes('通用解法')||rep.includes('解题方法')){
+        setDone(true);
+        if(qid>=0){const p=ld('progress',[]);if(!p.includes(qid)){p.push(qid);sv('progress',p)}}
+      }
+    }catch(e){setMsgs([...nm,{role:'assistant',content:'AI服务暂时不可用'}])}
+    setLoading(false);
+  }
+
+  const lastAi=msgs.filter(m=>m.role==='assistant').pop();
+  let opts=null;
+  if(lastAi){const ls=lastAi.content.split('\n').filter(l=>/^[A-D][.、．)\s]/.test(l)).map(l=>l.replace(/^[A-D][.、．)\s]*/,'').trim());if(ls.length>=2)opts=ls}
+
+  return <div className="page" style={{height:'100vh',display:'flex',flexDirection:'column'}}>
+    <div className="hd" style={{padding:'14px 16px'}}><div className="hd-r"><button className="bk" onClick={onBack}>←</button><h2>AI引导解题</h2></div></div>
+    <div className="gq"><div style={{fontSize:12,color:'var(--p)',fontWeight:600,marginBottom:4}}>📝 题目</div><M text={qt}/></div>
+    <div ref={cr} style={{flex:1,overflowY:'auto',padding:16}}>
+      {msgs.map((m,i)=>(
+        <div key={i} className={m.role==='assistant'?'msg msg-ai':'msg msg-u'}>
+          {m.role==='assistant'&&<div className="msg-av">数</div>}
+          <div className="msg-bb">{m.content.split('\n').map((l,j)=><div key={j} style={{minHeight:'1.7em'}}><M text={l}/></div>)}</div>
+        </div>
+      ))}
+      {loading&&<div className="msg msg-ai"><div className="msg-av">数</div><div className="msg-bb"><div className="ld" style={{padding:8,justifyContent:'flex-start'}}>思考中...</div></div></div>}
+      {done&&<div className="sc"><h4>🎉 解题完成！</h4><p>你已完成这道题的AI引导学习，继续加油！</p></div>}
+    </div>
+    {!done&&!loading&&opts?(
+      <div style={{padding:'10px 16px',background:'#fff',borderTop:'1px solid var(--bd)'}}>
+        <div className="og">{opts.map((o,i)=><button key={i} className="ob" onClick={()=>send(o)}><M text={o}/></button>)}</div>
+      </div>
+    ):!done&&!loading&&(
+      <div className="cia">
+        <input placeholder="输入你的答案..." value={input} onChange={e=>setInput(e.target.value)} onKeyDown={e=>e.key==='Enter'&&send(input)}/>
+        <button onClick={()=>send(input)}>发送</button>
+      </div>
+    )}
+  </div>;
+}
+
+/* ===== MOCK EXAM ===== */
+function MockExamPage({onBack}){
+  const[ph,setPh]=useState('setup');
+  const[cnt,setCnt]=useState(10);
+  const[tm,setTm]=useState(15);
+  const[qs,setQs]=useState([]);
+  const[cur,setCur]=useState(0);
+  const[ans,setAns]=useState({});
+  const[tl,setTl]=useState(0);
+  const tr=useRef(null);
+
+  function start(){
+    const sq=[...QS].sort(()=>Math.random()-.5).slice(0,cnt).map((q,i)=>({...q,opts:shf(RAW_OPTS[q.id])}));
+    setQs(sq);setAns({});setCur(0);setTl(tm*60);setPh('exam');
+  }
+
+  useEffect(()=>{
+    if(ph==='exam'){tr.current=setInterval(()=>{setTl(t=>{if(t<=1){clearInterval(tr.current);doSubmit();return 0}return t-1})},1000);return()=>clearInterval(tr.current)}
+  },[ph==='exam']);
+
+  function doSubmit(){
+    clearInterval(tr.current);const wr=ld('wrong',{});
+    qs.forEach((q,i)=>{
+      if(ans[i]!==q.answer){const k=q.id;if(!wr[k])wr[k]={count:0,reasons:[]};wr[k].count++;if(!wr[k].reasons.includes('模考'))wr[k].reasons.push('模考错误')}
+      else{const p=ld('progress',[]);if(!p.includes(q.id)){p.push(q.id);sv('progress',p)}}
+    });
+    sv('wrong',wr);setPh('result');
+  }
+
+  if(ph==='setup')return <div className="page"><Header title="模拟考试" onBack={onBack}/>
+    <div className="sb3"><div style={{textAlign:'center',fontSize:48,margin:'20px 0'}}>📝</div>
+      <label>题目数量</label><select value={cnt} onChange={e=>setCnt(+e.target.value)}><option value={5}>5题</option><option value={10}>10题</option><option value={15}>15题</option></select>
+      <label>考试时间</label><select value={tm} onChange={e=>setTm(+e.target.value)}><option value={10}>10分钟</option><option value={15}>15分钟</option><option value={30}>30分钟</option></select>
+      <button className="sbtn" onClick={start}>开始考试</button>
+    </div>
+  </div>;
+
+  if(ph==='result'){
+    let c=0;qs.forEach((q,i)=>{if(ans[i]===q.answer)c++});
+    const score=Math.round(c/qs.length*100);
+    return <div className="page"><Header title="考试结果" onBack={onBack}/>
+      <div className="rc"><div className="rl">考试得分</div><div className="rs">{score}</div>
+        <div className="rst"><div className="rst-it"><div className="nm" style={{color:'var(--ok)'}}>{c}</div><div className="lb">答对</div></div>
+        <div className="rst-it"><div className="nm" style={{color:'var(--err)'}}>{qs.length-c}</div><div className="lb">答错</div></div>
+        <div className="rst-it"><div className="nm">{qs.length}</div><div className="lb">总题数</div></div></div>
+      </div>
+      <div style={{padding:'0 16px'}}>{qs.map((q,i)=>{
+        const ok=ans[i]===q.answer;
+        return <div key={i} className="qi" style={{borderLeft:`3px solid ${ok?'var(--ok)':'var(--err)'}`}}>
+          <div className="qt"><M text={q.q}/></div>
+          <div style={{fontSize:12,marginTop:4,color:ok?'var(--ok)':'var(--err)'}}>{ok?'✓ 正确':`✗ 答案: ${q.answer}`}</div>
+        </div>
+      })}</div>
+    </div>;
+  }
+
+  const q=qs[cur];
+  return <div className="page">
+    <div className="tb"><span>第 {cur+1}/{qs.length} 题</span><span className="tm">⏱ {Math.floor(tl/60)}:{String(tl%60).padStart(2,'0')}</span></div>
+    <div className="mq"><M text={q.q}/></div>
+    <div className="mo2">{q.opts.map((o,i)=><div key={i} className={`mbo ${ans[cur]===o?'sel':''}`} onClick={()=>setAns({...ans,[cur]:o})}><M text={o}/></div>)}</div>
+    <div className="mn">
+      <button style={{background:'var(--bg)',color:'var(--t)'}} onClick={()=>setCur(Math.max(0,cur-1))} disabled={cur===0}>上一题</button>
+      {cur<qs.length-1?<button style={{background:'var(--p)',color:'#fff'}} onClick={()=>setCur(cur+1)}>下一题</button>:<button style={{background:'var(--err)',color:'#fff'}} onClick={doSubmit}>交卷</button>}
+    </div>
+  </div>;
+}
+
+/* ===== WRONG BOOK ===== */
+function WrongBookPage({onBack,onGuide}){
+  const w=ld('wrong',{});
+  const items=Object.entries(w).map(([id,v])=>({...QS[+id],wc:v.count,reasons:v.reasons})).filter(x=>x.id!==undefined);
+  const tw=items.reduce((s,x)=>s+x.wc,0);
+  return <div className="page"><Header title="错题本" onBack={onBack}/>
+    {items.length===0?<div className="empty"><div className="ei">📚</div><p>暂无错题，继续保持！</p></div>:<>
+      <div style={{padding:'12px 16px',display:'flex',gap:12}}>
+        <div style={{flex:1,background:'var(--card)',borderRadius:12,padding:14,textAlign:'center',boxShadow:'0 1px 4px rgba(0,0,0,.05)'}}>
+          <div style={{fontSize:24,fontWeight:700,color:'var(--err)'}}>{tw}</div><div style={{fontSize:12,color:'var(--t2)'}}>总错题次</div></div>
+        <div style={{flex:1,background:'var(--card)',borderRadius:12,padding:14,textAlign:'center',boxShadow:'0 1px 4px rgba(0,0,0,.05)'}}>
+          <div style={{fontSize:24,fontWeight:700,color:'var(--warn)'}}>{items.length}</div><div style={{fontSize:12,color:'var(--t2)'}}>不同题目</div></div>
+      </div>
+      {items.map(x=><div key={x.id} className="wi">
+        <div className="wt"><M text={x.q}/></div>
+        <div className="wi2"><div><span className="bg bg-ch">{CH[x.ch]}</span><span style={{fontSize:12,color:'var(--err)',marginLeft:8}}>错{x.wc}次</span></div>
+          <button className="wbtn" onClick={()=>onGuide(x.id)}>重新挑战</button></div>
+      </div>)}
+    </>}
+  </div>;
+}
+
+/* ===== STATS ===== */
+function StatsPage({onBack}){
+  const p=ld('progress',[]);const w=ld('wrong',{});
+  const td2=p.length;const tw=Object.keys(w).length;
+  const acc=td2>0?Math.round((td2-tw)/td2*100):0;
+  const cs=CH.map((n,i)=>{const c=QS.filter(q=>q.ch===i);const d=c.filter(q=>p.includes(q.id)).length;return{n,d,t:c.length,p:c.length?Math.round(d/c.length*100):0}});
+  return <div className="page"><Header title="学习统计" onBack={onBack}/>
+    <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10,padding:16}}>
+      {[{l:'已完成',v:td2,c:'var(--p)'},{l:'正确率',v:acc+'%',c:'var(--ok)'},{l:'错题数',v:tw,c:'var(--err)'},{l:'题库总量',v:QS.length,c:'var(--t)'}].map((s,i)=>(
+        <div key={i} style={{background:'var(--card)',borderRadius:12,padding:16,textAlign:'center',boxShadow:'0 1px 4px rgba(0,0,0,.05)'}}>
+          <div style={{fontSize:28,fontWeight:800,color:s.c}}>{s.v}</div><div style={{fontSize:12,color:'var(--t2)',marginTop:4}}>{s.l}</div></div>
+      ))}
+    </div>
+    <div className="st">章节掌握度</div>
+    {cs.map((c,i)=><div key={i} className="sb2"><div className="bl"><span>{c.n}</span><span>{c.d}/{c.t} ({c.p}%)</span></div><div className="bt"><div className="bf" style={{width:c.p+'%',background:CC[i]}}/></div></div>)}
+  </div>;
+}
+
+/* ===== STUDY PLAN ===== */
+function StudyPlanPage({onBack}){
+  const[ed,setEd]=useState(ld('exam_date',''));
+  const cks=ld('checkin',[]);const t=td();const ic=cks.includes(t);
+  const dl=ed?Math.max(0,Math.ceil((new Date(ed)-new Date())/864e5)):null;
+  const dt=dl?Math.ceil(QS.length/dl):0;
+  const now=new Date(),yr=now.getFullYear(),mo=now.getMonth();
+  const fd=new Date(yr,mo,1).getDay(),dim=new Date(yr,mo+1,0).getDate();
+  const cd=[];for(let i=0;i<fd;i++)cd.push(null);for(let i=1;i<=dim;i++)cd.push(i);
+  function doCheckin(){if(!ic){const r=ld('checkin',[]);r.push(t);sv('checkin',r);setEd(ed)}}
+  function saveEd(e){setEd(e);sv('exam_date',e)}
+  return <div className="page"><Header title="学习计划" onBack={onBack}/>
+    <div className="pc">
+      {dl!==null?<><div className="cdl">距离考试还有</div><div className="cd">{dl}天</div><div className="dt"><div className="dl">建议每日练习</div><div className="dn">{dt}题</div></div></>:<div style={{textAlign:'center',color:'var(--t2)',padding:10}}>请设置考试日期</div>}
+    </div>
+    <div style={{padding:'0 16px 16px'}}><label style={{fontSize:13,fontWeight:600}}>考试日期</label>
+      <input type="date" value={ed} onChange={e=>saveEd(e.target.value)} style={{width:'100%',border:'1.5px solid var(--bd)',borderRadius:10,padding:'10px 14px',fontSize:14,marginTop:6,outline:'none'}}/></div>
+    <div className="st">{yr}年{mo+1}月打卡日历</div>
+    <div className="cg">
+      {['日','一','二','三','四','五','六'].map(d=><div key={d} style={{fontWeight:700,fontSize:11,textAlign:'center',padding:6}}>{d}</div>)}
+      {cd.map((d,i)=>d===null?<div key={'e'+i}/>:(()=>{const ds=`${yr}-${String(mo+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;const it=ds===t;const ck=cks.includes(ds);return <div key={i} className={`cd2 ${it?'td':''} ${ck&&!it?'ck':''}`}>{d}{ck?'✓':''}</div>})())}
+    </div>
+    <button className="cbtn" onClick={doCheckin} disabled={ic}>{ic?'✅ 今日已打卡':'📅 今日打卡'}</button>
+  </div>;
+}
+
+/* ===== PRACTICE ===== */
+function PracticePage({onStart,onBack}){
+  const[ch,setCh]=useState(null);const p=ld('progress',[]);
+  if(ch!==null){const qs=QS.filter(q=>q.ch===ch);return <div className="page"><Header title={CH[ch]} onBack={()=>setCh(null)}/>
+    {qs.map(q=><div key={q.id} className="qi" onClick={()=>onStart(q.id)}>
+      <div style={{width:28,height:28,borderRadius:'50%',background:p.includes(q.id)?'var(--ok)':'var(--bd)',color:p.includes(q.id)?'#fff':'var(--t2)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:12,fontWeight:700,flexShrink:0}}>{p.includes(q.id)?'✓':q.id+1}</div>
+      <div className="qt"><M text={q.q}/><div className="qm"><span className={`bg ${DC[q.diff]}`}>{DN[q.diff]}</span></div></div>
+    </div>)}
+  </div>}
+  return <div className="page"><Header title="题库练习" onBack={onBack}/>
+    <div className="chs" style={{padding:16}}>{CH.map((n,i)=>{
+      const t=QS.filter(q=>q.ch===i).length;const d=QS.filter(q=>q.ch===i&&p.includes(q.id)).length;
+      return <div key={i} className="ch-c" onClick={()=>setCh(i)}>
+        <div className="ci">{CI[i]}</div><div className="cn">{n}</div><div className="cc">{d}/{t}题</div>
+        <div style={{height:4,background:'var(--bd)',borderRadius:2,marginTop:8,overflow:'hidden'}}><div style={{height:'100%',width:`${t?d/t*100:0}%`,background:CC[i],borderRadius:2}}/></div>
+      </div>
+    })}</div>
+  </div>;
+}
+
+/* ===== HOME ===== */
+function HomePage({onSearch,onGuide,onPage}){
+  const p=ld('progress',[]);
+  return <div className="page">
+    <div className="hd"><h2>小数老师</h2><p style={{fontSize:12,opacity:.8,marginTop:4}}>专升本数学AI解题教练 · 不给答案，教你做题</p>
+      <div className="sb" onClick={onSearch}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg><span>搜索题目或关键词...</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg></div>
+    </div>
+    <div className="qc">
+      {[{ic:'📝',t:'模拟考试',s:'真实模拟练兵',p:'mock'},{ic:'📊',t:'学习统计',s:'掌握进度',p:'stats'},{ic:'📅',t:'学习计划',s:'科学备考',p:'plan'},{ic:'📚',t:'题库练习',s:`${QS.length}道精选题`,p:'practice'}].map((c,i)=>(
+        <div key={i} className="qc-item" onClick={()=>onPage(c.p)}><div className="ic">{c.ic}</div><div className="tt">{c.t}</div><div className="su">{c.s}</div></div>
+      ))}
+    </div>
+    <div className="st">按章节学习</div>
+    <div className="chs">{CH.map((n,i)=>{
+      const t=QS.filter(q=>q.ch===i).length;const d=QS.filter(q=>q.ch===i&&p.includes(q.id)).length;
+      return <div key={i} className="ch-c" onClick={()=>onPage('practice')}><div className="ci">{CI[i]}</div><div className="cn">{n}</div><div className="cc">{t}题 · {d}已完成</div></div>
+    })}</div>
+    <div className="st">高频题目 <span className="more" onClick={()=>onPage('practice')}>查看全部</span></div>
+    {QS.slice(0,8).map(q=><div key={q.id} className="qi" onClick={()=>onGuide(q.id)}>
+      <div className="qt"><M text={q.q}/><div className="qm"><span className="bg bg-ch">{CH[q.ch]}</span><span className={`bg ${DC[q.diff]}`}>{DN[q.diff]}</span></div></div>
+    </div>)}
+  </div>;
+}
+
+/* ===== PROFILE ===== */
+function ProfilePage({onPage}){
+  const[apiKey,setApiKey]=useState(localStorage.getItem('mx_apikey')||'');
+  const p=ld('progress',[]);const w=ld('wrong',{});
+  function saveKey(k){setApiKey(k);localStorage.setItem('mx_apikey',k)}
+  const td2=p.length;const acc=td2>0?Math.round((td2-Object.keys(w).length)/td2*100):0;
+  return <div className="page">
+    <div className="ph"><div className="av">🎓</div><div className="nm">学习者</div></div>
+    <div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:1,padding:'0 16px',margin:'-12px 0 16px',position:'relative',zIndex:1}}>
+      {[{v:td2,l:'已完成'},{v:acc+'%',l:'正确率'},{v:Object.keys(w).length,l:'错题数'}].map((s,i)=>(
+        <div key={i} style={{background:'var(--card)',padding:14,textAlign:'center',borderRadius:i===0?'12px 0 0 12px':i===2?'0 12px 12px 0':'0',boxShadow:'0 2px 8px rgba(0,0,0,.06)'}}>
+          <div style={{fontSize:22,fontWeight:700,color:'var(--p)'}}>{s.v}</div><div style={{fontSize:11,color:'var(--t2)'}}>{s.l}</div></div>
+      ))}
+    </div>
+    <div style={{padding:'0 16px'}}><div style={{background:'var(--card)',borderRadius:'var(--r)',overflow:'hidden',boxShadow:'0 1px 4px rgba(0,0,0,.05)'}}>
+      {[{l:'📝 模拟考试',p:'mock'},{l:'📊 学习统计',p:'stats'},{l:'📅 学习计划',p:'plan'},{l:'📕 错题本',p:'wrong'}].map((x,i)=>
+        <div key={i} className="si" onClick={()=>onPage(x.p)}><span className="sl">{x.l}</span><span className="sv">→</span></div>
+      )}
+      <div className="si" style={{flexDirection:'column',alignItems:'stretch',gap:8}}>
+        <span className="sl">🔑 DeepSeek API Key</span>
+        <input type="password" value={apiKey} onChange={e=>saveKey(e.target.value)} placeholder="sk-..." style={{border:'1.5px solid var(--bd)',borderRadius:8,padding:'8px 12px',fontSize:13,outline:'none'}}/>
+        <span style={{fontSize:11,color:'var(--t2)'}}>在 platform.deepseek.com 获取 Key</span>
+      </div>
+      <div className="si" style={{cursor:'default'}}><span className="sl">题库总量</span><span className="sv">{QS.length}题</span></div>
+      <div className="si" onClick={()=>{if(confirm('确定清除所有数据？')){localStorage.clear();location.reload()}}}><span className="sl" style={{color:'var(--err)'}}>清除所有数据</span></div>
+    </div></div>
+    <div style={{textAlign:'center',padding:24,color:'var(--t2)',fontSize:12}}>小数老师 v1.0 · 专升本数学AI教练</div>
+  </div>;
+}
+
+/* ===== APP ===== */
+function App(){
+  const[sd,setSd]=useState(false);
+  const[pg,setPg]=useState('home');
+  const[so,setSo]=useState(false);
+  const[gq,setGq]=useState(-1);
+  const[gt,setGt]=useState('');
+
+  function goGuide(id){
+    const vip=ld('vip',false);
+    if(!vip){const d=ld('daily',{date:'',count:0});const t2=td();const c=d.date===t2?d.count:0;
+      if(c>=3){alert('今日免费AI引导次数已用完(3次/天)，可在"我的"开通VIP');return}
+      sv('daily',{date:t2,count:c+1})}
+    setGq(id);setGt('');setPg('guide');
+  }
+  function goGuideT(text){
+    const vip=ld('vip',false);
+    if(!vip){const d=ld('daily',{date:'',count:0});const t2=td();const c=d.date===t2?d.count:0;
+      if(c>=3){alert('今日免费AI引导次数已用完');return}
+      sv('daily',{date:t2,count:c+1})}
+    setGq(-1);setGt(text);setPg('guide');
+  }
+
+  if(!sd)return <SplashScreen onDone={()=>setSd(true)}/>;
+  if(pg==='guide')return <AIGuidePage qid={gq} guideText={gt} onBack={()=>setPg('home')}/>;
+  if(pg==='mock')return <MockExamPage onBack={()=>setPg('home')}/>;
+  if(pg==='stats')return <StatsPage onBack={()=>setPg('home')}/>;
+  if(pg==='plan')return <StudyPlanPage onBack={()=>setPg('home')}/>;
+  if(pg==='practice')return <PracticePage onStart={goGuide} onBack={()=>setPg('home')}/>;
+
+  function nav(k){if(k==='search')setSo(true);else setPg(k)}
+
+  return <div className="app">
+    {pg==='home'&&<HomePage onSearch={()=>setSo(true)} onGuide={goGuide} onPage={p=>setPg(p)}/>}
+    {pg==='wrong'&&<WrongBookPage onBack={()=>setPg('home')} onGuide={goGuide}/>}
+    {pg==='profile'&&<ProfilePage onPage={p=>setPg(p)}/>}
+    <SearchModal open={so} onClose={()=>setSo(false)} onSelect={goGuide} onGuide={goGuideT}/>
+    <BottomNav current={pg} onChange={nav}/>
+  </div>;
+}
+
+function SplashScreen({onDone}){
+  useEffect(()=>{const t=setTimeout(onDone,2200);return()=>clearTimeout(t)},[]);
+  return <div className="splash"><h1>小数老师</h1><p>专升本数学AI解题教练</p><div className="dot"></div></div>;
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
