@@ -766,7 +766,7 @@ function ProfilePage({onPage}){
         <span style={{fontSize:11,color:'var(--t2)'}}>在 platform.deepseek.com 获取 Key</span>
       </div>
       <div className="si" style={{cursor:'default'}}><span className="sl">题库总量</span><span className="sv">{QS.length}题</span></div>
-      <div className="si" onClick={()=>{if(confirm('确定清除所有数据？')){localStorage.clear();location.reload()}}}><span className="sl" style={{color:'var(--err)'}}>清除所有数据</span></div>
+      <div className="si" onClick={()=>{if(confirm('确定清除本应用的学习数据？')){Object.keys(localStorage).filter(key=>key.startsWith('mx_')).forEach(key=>localStorage.removeItem(key));location.reload()}}}><span className="sl" style={{color:'var(--err)'}}>清除所有数据</span></div>
     </div></div>
     <div style={{textAlign:'center',padding:24,color:'var(--t2)',fontSize:12}}>小数老师 v1.0 · 专升本数学AI教练</div>
   </div>;
